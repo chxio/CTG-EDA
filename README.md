@@ -1,12 +1,35 @@
-# CTG-EDA
-with help of EDA finding out the cause for Unhealthy Fetal state
+# Fetal health from cardiotocography: exploratory analysis
 
-Data Set Information:
-2126 fetal cardiotocograms (CTGs) were automatically processed and the respective diagnostic features measured. The CTGs were also classified by three expert obstetricians and a consensus classification label assigned to each of them. 
-Classification was both with respect to a morphologic pattern (A, B, C. ...) and to a fetal state (N, S, P). Therefore the dataset can be used either for 10-class or 3-class experiments.
+Exploratory data analysis of 2,126 fetal cardiotocograms (CTGs) to find which measurements are most associated with an unhealthy fetal state, and to check those findings against clinical guidance.
 
-Attribute Information:
-LB - FHR baseline (beats per minute)AC - # of accelerations per secondFM - # of fetal movements per secondUC - # of uterine contractions per secondDL - # of light decelerations per secondDS - 
-# of severe decelerations per secondDP - # of prolongued decelerations per secondASTV - percentage of time with abnormal short term variabilityMSTV - mean value of short term variabilityALTV - 
-percentage of time with abnormal long term variabilityMLTV - mean value of long term variabilityWidth - width of FHR histogramMin - minimum of FHR histogramMax - Maximum of FHR histogramNmax - # of histogram peaksNzeros - 
-# of histogram zerosMode - histogram modeMean - histogram meanMedian - histogram medianVariance - histogram varianceTendency - histogram tendencyCLASS - FHR pattern class code (1 to 10) NSP - fetal state class code (N=normal; S=suspect; P=pathologic)
+## The question
+
+Obstetricians classify each CTG as **Normal**, **Suspect** or **Pathologic** (the `NSP` label). Which CTG features best explain the move away from Normal?
+
+## Data
+
+[`CTG - Raw Data.csv`](CTG%20-%20Raw%20Data.csv): the [UCI Cardiotocography dataset](https://archive.ics.uci.edu/dataset/193/cardiotocography). Each row is one CTG with features such as baseline fetal heart rate (`LB`), accelerations (`AC`), fetal movements (`FM`), uterine contractions (`UC`), short and long term variability (`ASTV`, `MSTV`, `ALTV`, `MLTV`) and decelerations (`DL`, `DS`, `DP`), labelled by three expert obstetricians.
+
+## Approach
+
+In [`EDA CTG data project.ipynb`](EDA%20CTG%20data%20project.ipynb):
+
+1. Profile distributions and skew, and handle outliers with quantile clipping.
+2. Correlate each feature with `NSP`.
+3. Compare the findings with [NICE guideline NG229](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations) on fetal monitoring.
+4. Test the main hypothesis with a two-sample t-test (SciPy).
+
+## Key findings
+
+- **Absent accelerations (`AC`) are the strongest signal** of a Suspect or Pathologic state; high `AC` points to a Normal state.
+- High abnormal short and long term variability (`ASTV`, `ALTV`) and prolonged decelerations (`DP`) are positively correlated with an unhealthy state.
+- Mean `AC` near zero holds consistently across samples of unhealthy CTGs (t-test, p > 0.05).
+
+## Run it
+
+```sh
+pip install pandas numpy seaborn matplotlib scipy jupyter
+jupyter notebook "EDA CTG data project.ipynb"
+```
+
+**Tech:** Python, pandas, seaborn, SciPy
